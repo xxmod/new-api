@@ -20,7 +20,6 @@ import type { TFunction } from 'i18next'
 import {
   Box,
   Route,
-  CreditCard,
   Layout,
   Settings,
   Shield,
@@ -29,7 +28,6 @@ import {
 } from 'lucide-react'
 
 import { getAuthSectionNavItems } from '@/features/system-settings/auth/section-registry.tsx'
-import { getBillingSectionNavItems } from '@/features/system-settings/billing/section-registry.tsx'
 import { getContentSectionNavItems } from '@/features/system-settings/content/section-registry.tsx'
 import { getModelsSectionNavItems } from '@/features/system-settings/models/section-registry.tsx'
 import { getOperationsSectionNavItems } from '@/features/system-settings/operations/section-registry.tsx'
@@ -48,7 +46,7 @@ import type { NavGroup, SidebarBadges, SidebarView } from '../types'
  */
 function getSystemSettingsNavGroups(
   t: TFunction,
-  badges: SidebarBadges
+  _badges: SidebarBadges
 ): NavGroup[] {
   return [
     {
@@ -64,14 +62,6 @@ function getSystemSettingsNavGroups(
           title: t('Authentication'),
           icon: Shield,
           items: getAuthSectionNavItems(t),
-        },
-        {
-          title: t('Billing & Payment'),
-          icon: CreditCard,
-          badge: badges.modelPricing,
-          items: getBillingSectionNavItems(t, {
-            'model-pricing': badges.modelPricing,
-          }),
         },
         {
           title: t('Models'),

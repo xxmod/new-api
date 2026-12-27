@@ -20,8 +20,7 @@ import { MESSAGE_STATUS } from '../../constants'
 import type { Message } from '../../types'
 import { getMessageContent } from './message-utils'
 
-export const MODEL_PRICING_SETTINGS_PATH =
-  '/system-settings/billing/model-pricing'
+export const MODEL_PRICING_SETTINGS_PATH = '/system-settings/models/global'
 
 const MODEL_PRICE_ERROR_CODE = 'model_price_error'
 export const FALLBACK_ERROR_CONTENT = 'An unknown error occurred'
@@ -42,7 +41,7 @@ export function isErrorMessage(message: Message): boolean {
 
 export function getMessageErrorState(
   message: Message,
-  isAdmin: boolean
+  _isAdmin: boolean
 ): MessageErrorState | null {
   if (!isErrorMessage(message)) {
     return null
@@ -54,6 +53,6 @@ export function getMessageErrorState(
   return {
     content,
     kind: isModelPriceError ? 'model-price' : 'generic',
-    showSettingsLink: isModelPriceError && isAdmin,
+    showSettingsLink: false,
   }
 }

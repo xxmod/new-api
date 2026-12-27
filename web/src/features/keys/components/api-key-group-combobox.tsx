@@ -129,13 +129,15 @@ export function ApiKeyGroupCombobox({
               </span>
             )}
           </span>
-          <span className='hidden sm:block'>
-            <GroupRatioBadge
-              ratio={selectedOption?.ratio}
-              isAuto={isAutoSelected}
-              shouldReduceMotion={shouldReduceMotion}
-            />
-          </span>
+          {isAutoSelected && (
+            <span className='hidden sm:block'>
+              <GroupRatioBadge
+                isAuto
+                ratio='auto'
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            </span>
+          )}
         </span>
         <ChevronsUpDown
           aria-hidden='true'
@@ -197,11 +199,13 @@ export function ApiKeyGroupCombobox({
                         </span>
                       )}
                     </span>
-                    <GroupRatioBadge
-                      ratio={option.ratio}
-                      isAuto={isAutoOption}
-                      shouldReduceMotion={shouldReduceMotion}
-                    />
+                    {isAutoOption && (
+                      <GroupRatioBadge
+                        isAuto
+                        ratio='auto'
+                        shouldReduceMotion={shouldReduceMotion}
+                      />
+                    )}
                   </CommandItem>
                 )
               })}

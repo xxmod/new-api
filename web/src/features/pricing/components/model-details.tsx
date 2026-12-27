@@ -1637,8 +1637,11 @@ export function ModelDetailsDrawer(props: ModelDetailsDrawerProps) {
 
 export function ModelDetails() {
   const { t } = useTranslation()
-  const { modelId } = useParams({ from: '/pricing/$modelId/' })
-  const search = useSearch({ from: '/pricing/$modelId/' })
+  const { modelId } = useParams({ strict: false }) as { modelId?: string }
+  const search = useSearch({ strict: false }) as {
+    tokenUnit?: string
+    rechargePrice?: boolean
+  }
   const navigate = useNavigate()
 
   const {
@@ -1661,7 +1664,10 @@ export function ModelDetails() {
   }, [models, modelId])
 
   const handleBack = () => {
-    navigate({ to: '/pricing', search })
+    void navigate({
+      to: '/dashboard/$section',
+      params: { section: 'overview' },
+    })
   }
 
   if (isLoading) {

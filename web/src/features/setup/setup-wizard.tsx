@@ -73,7 +73,7 @@ const DEFAULT_FORM_VALUES: SetupFormValues = {
   username: '',
   password: '',
   confirmPassword: '',
-  usageMode: 'external',
+  usageMode: 'self',
 }
 
 export function SetupWizard() {
@@ -158,7 +158,7 @@ export function SetupWizard() {
         shouldValidate: false,
       })
     } else {
-      form.setValue('usageMode', 'external', {
+      form.setValue('usageMode', 'self', {
         shouldDirty: false,
         shouldTouch: false,
         shouldValidate: false,

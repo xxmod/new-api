@@ -14,6 +14,7 @@ import (
 	"github.com/QuantumNous/new-api/pkg/billingexpr"
 	relaycommon "github.com/QuantumNous/new-api/relay/common"
 	"github.com/QuantumNous/new-api/relaykit/dto"
+	"github.com/QuantumNous/new-api/setting/operation_setting"
 	"github.com/QuantumNous/new-api/setting/ratio_setting"
 	"github.com/QuantumNous/new-api/types"
 
@@ -88,6 +89,9 @@ func calculateAudioQuota(info QuotaInfo) (int, *common.QuotaClamp) {
 // PreWssConsumeQuota charges the usage of one Realtime response and returns
 // the quota it charged.
 func PreWssConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, usage *dto.RealtimeUsage) (int, error) {
+	if operation_setting.BillingDisabled {
+		return 0, nil
+	}
 	if relayInfo.RealtimeCommitUnknown {
 		return 0, model.ErrSettlementCommitUnknown
 	}
@@ -228,22 +232,27 @@ func PostWssConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, mod
 	if tieredOk {
 		quota = tieredQuota
 	}
+	if operation_setting.BillingDisabled {
+		quota = 0
+	}
 
 	totalTokens := usage.TotalTokens
 	var logContent []*common.Message
-	if !usePrice {
-		logContent = append(logContent, common.NewMessage("Model ratio {{model_ratio}}, completion ratio {{completion_ratio}}, audio ratio {{audio_ratio}}, audio completion ratio {{audio_completion_ratio}}, group ratio {{group_ratio}}", map[string]any{
-			"model_ratio":            fmt.Sprintf("%.2f", modelRatio),
-			"completion_ratio":       fmt.Sprintf("%.2f", completionRatio.InexactFloat64()),
-			"audio_ratio":            fmt.Sprintf("%.2f", audioRatio.InexactFloat64()),
-			"audio_completion_ratio": fmt.Sprintf("%.2f", audioCompletionRatio.InexactFloat64()),
-			"group_ratio":            fmt.Sprintf("%.2f", groupRatio),
-		}))
-	} else {
-		logContent = append(logContent, common.NewMessage("Model price {{model_price}}, group ratio {{group_ratio}}", map[string]any{
-			"model_price": fmt.Sprintf("%.2f", modelPrice),
-			"group_ratio": fmt.Sprintf("%.2f", groupRatio),
-		}))
+	if !operation_setting.BillingDisabled {
+		if !usePrice {
+			logContent = append(logContent, common.NewMessage("Model ratio {{model_ratio}}, completion ratio {{completion_ratio}}, audio ratio {{audio_ratio}}, audio completion ratio {{audio_completion_ratio}}, group ratio {{group_ratio}}", map[string]any{
+				"model_ratio":            fmt.Sprintf("%.2f", modelRatio),
+				"completion_ratio":       fmt.Sprintf("%.2f", completionRatio.InexactFloat64()),
+				"audio_ratio":            fmt.Sprintf("%.2f", audioRatio.InexactFloat64()),
+				"audio_completion_ratio": fmt.Sprintf("%.2f", audioCompletionRatio.InexactFloat64()),
+				"group_ratio":            fmt.Sprintf("%.2f", groupRatio),
+			}))
+		} else {
+			logContent = append(logContent, common.NewMessage("Model price {{model_price}}, group ratio {{group_ratio}}", map[string]any{
+				"model_price": fmt.Sprintf("%.2f", modelPrice),
+				"group_ratio": fmt.Sprintf("%.2f", groupRatio),
+			}))
+		}
 	}
 
 	// record all the consume log even if quota is 0
@@ -366,22 +375,27 @@ func PostAudioConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, u
 	if tieredOk {
 		quota = tieredQuota
 	}
+	if operation_setting.BillingDisabled {
+		quota = 0
+	}
 
 	totalTokens := usage.TotalTokens
 	var logContent []*common.Message
-	if !usePrice {
-		logContent = append(logContent, common.NewMessage("Model ratio {{model_ratio}}, completion ratio {{completion_ratio}}, audio ratio {{audio_ratio}}, audio completion ratio {{audio_completion_ratio}}, group ratio {{group_ratio}}", map[string]any{
-			"model_ratio":            fmt.Sprintf("%.2f", modelRatio),
-			"completion_ratio":       fmt.Sprintf("%.2f", completionRatio.InexactFloat64()),
-			"audio_ratio":            fmt.Sprintf("%.2f", audioRatio.InexactFloat64()),
-			"audio_completion_ratio": fmt.Sprintf("%.2f", audioCompletionRatio.InexactFloat64()),
-			"group_ratio":            fmt.Sprintf("%.2f", groupRatio),
-		}))
-	} else {
-		logContent = append(logContent, common.NewMessage("Model price {{model_price}}, group ratio {{group_ratio}}", map[string]any{
-			"model_price": fmt.Sprintf("%.2f", modelPrice),
-			"group_ratio": fmt.Sprintf("%.2f", groupRatio),
-		}))
+	if !operation_setting.BillingDisabled {
+		if !usePrice {
+			logContent = append(logContent, common.NewMessage("Model ratio {{model_ratio}}, completion ratio {{completion_ratio}}, audio ratio {{audio_ratio}}, audio completion ratio {{audio_completion_ratio}}, group ratio {{group_ratio}}", map[string]any{
+				"model_ratio":            fmt.Sprintf("%.2f", modelRatio),
+				"completion_ratio":       fmt.Sprintf("%.2f", completionRatio.InexactFloat64()),
+				"audio_ratio":            fmt.Sprintf("%.2f", audioRatio.InexactFloat64()),
+				"audio_completion_ratio": fmt.Sprintf("%.2f", audioCompletionRatio.InexactFloat64()),
+				"group_ratio":            fmt.Sprintf("%.2f", groupRatio),
+			}))
+		} else {
+			logContent = append(logContent, common.NewMessage("Model price {{model_price}}, group ratio {{group_ratio}}", map[string]any{
+				"model_price": fmt.Sprintf("%.2f", modelPrice),
+				"group_ratio": fmt.Sprintf("%.2f", groupRatio),
+			}))
+		}
 	}
 
 	// record all the consume log even if quota is 0

@@ -18,9 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { DescriptionDialog } from './dialogs/description-dialog'
 import { MissingModelsDialog } from './dialogs/missing-models-dialog'
-import { ModelSquareOrderDialog } from './dialogs/model-square-order-dialog'
 import { PrefillGroupManagement } from './dialogs/prefill-group-management'
-import { PriceSyncDialog } from './dialogs/price-sync-dialog'
 import { SyncWizardDialog } from './dialogs/sync-wizard-dialog'
 import { VendorMutateDialog } from './dialogs/vendor-mutate-dialog'
 import { ModelMutateDrawer } from './drawers/model-mutate-drawer'
@@ -38,18 +36,9 @@ export function ModelsDialogs() {
 
   return (
     <>
-      <PriceSyncDialog
-        open={open === 'price-sync'}
-        onOpenChange={(value) => !value && setOpen(null)}
-      />
       {/* Model Create/Update Drawer */}
       <ModelMutateDrawer
-        open={
-          open === 'create-model' ||
-          open === 'update-model' ||
-          open === 'price-model'
-        }
-        initialSection={open === 'price-model' ? 'pricing' : 'metadata'}
+        open={open === 'create-model' || open === 'update-model'}
         onOpenChange={(v) => !v && setOpen(null)}
         currentRow={currentRow}
       />
@@ -71,11 +60,6 @@ export function ModelsDialogs() {
       {/* Sync Wizard Dialog */}
       <SyncWizardDialog
         open={open === 'sync-wizard'}
-        onOpenChange={(v) => !v && setOpen(null)}
-      />
-
-      <ModelSquareOrderDialog
-        open={open === 'model-square-order'}
         onOpenChange={(v) => !v && setOpen(null)}
       />
 

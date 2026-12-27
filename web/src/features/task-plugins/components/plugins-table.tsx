@@ -34,7 +34,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
 import { getChannelTypeLabel } from '@/features/channels/lib'
-import { MODEL_PRICING_ISSUES_QUERY_KEY } from '@/features/system-settings/models/pricing-issues'
 import { handleServerError } from '@/lib/handle-server-error'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
@@ -130,14 +129,8 @@ export function PluginsTable(props: PluginsTableProps) {
       enabled: boolean
       options?: { cascade?: boolean; force?: boolean }
     }) => setTaskPluginStatus(key, enabled, options),
-    onSuccess: (notice, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['task-plugins'] })
-      queryClient.invalidateQueries({
-        queryKey: MODEL_PRICING_ISSUES_QUERY_KEY,
-      })
-      if (variables.enabled && notice?.pricing_issues?.length) {
-        toastPluginChange(t('Plugin enabled'), notice.pricing_issues)
-      }
       setStatusConfirmation(null)
       setStatusTarget(null)
       setBlockedAction(null)
@@ -161,15 +154,12 @@ export function PluginsTable(props: PluginsTableProps) {
       plugin: TaskPluginListItem
       force?: boolean
     }) => deleteTaskPluginVersion(plugin.meta.key, plugin.meta.version, force),
-    onSuccess: (notice) => {
+    onSuccess: () => {
       setDeleteTarget(null)
       setBlockedAction(null)
       setBlockedUsage(null)
-      toastPluginChange(t('Plugin version deleted'), notice?.pricing_issues)
+      toastPluginChange(t('Plugin version deleted'), undefined)
       queryClient.invalidateQueries({ queryKey: ['task-plugins'] })
-      queryClient.invalidateQueries({
-        queryKey: MODEL_PRICING_ISSUES_QUERY_KEY,
-      })
     },
     onError: (error) => {
       if (error instanceof TaskPluginUsageError) {

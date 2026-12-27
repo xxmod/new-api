@@ -45,7 +45,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { MODEL_PRICING_ISSUES_QUERY_KEY } from '@/features/system-settings/models/pricing-issues'
 import { handleServerError } from '@/lib/handle-server-error'
 import { resolveLocalizedText } from '@/lib/localized-text'
 
@@ -61,11 +60,9 @@ import type { TaskPluginListItem } from '../types'
 import { JavaScriptViewer } from './javascript-viewer'
 import { PluginIcon } from './plugin-icon'
 import { PluginMetadataCard } from './plugin-metadata-card'
-import { PluginModelList } from './plugin-model-list'
 import { PluginPartsBadges } from './plugin-parts-badges'
 import { PluginSandbox } from './plugin-sandbox'
 import { SourceDiff } from './source-diff'
-import { UsageSchemaTable } from './usage-schema-table'
 
 type PluginDetailSheetProps = {
   plugin: TaskPluginListItem | null
@@ -109,26 +106,20 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
   })
   const activateMutation = useMutation({
     mutationFn: (version: string) => activateTaskPlugin(key, version),
-    onSuccess: (notice) => {
+    onSuccess: () => {
       setCompareVersion('')
-      toastPluginChange(t('Plugin version activated'), notice?.pricing_issues)
+      toastPluginChange(t('Plugin version activated'), undefined)
       queryClient.invalidateQueries({ queryKey: ['task-plugins'] })
       queryClient.invalidateQueries({ queryKey: ['task-plugin', key] })
       queryClient.invalidateQueries({ queryKey: ['task-plugin-versions', key] })
-      queryClient.invalidateQueries({
-        queryKey: MODEL_PRICING_ISSUES_QUERY_KEY,
-      })
     },
     onError: (error) => handleServerError(error),
   })
   const detail = detailQuery.data
   const versions = versionsQuery.data ?? []
   const parts = resolvePluginParts(detail ?? props.plugin)
-  // A provider-only plugin has no billing parameters or task sandbox.
-  const tab =
-    !parts.task && (activeTab === 'billing' || activeTab === 'sandbox')
-      ? 'overview'
-      : activeTab
+  // A provider-only plugin has no task sandbox.
+  const tab = !parts.task && activeTab === 'sandbox' ? 'overview' : activeTab
   const description = resolveLocalizedText(
     detail?.meta.description ?? props.plugin?.meta.description,
     i18n.language
@@ -159,16 +150,6 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
 
   const panelClassName =
     'min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 data-hidden:hidden'
-  const usageProfiles = detail?.meta.usageProfiles ?? []
-  const groupedUsageModels = new Set(
-    usageProfiles.flatMap((profile) => profile.models)
-  )
-  const defaultUsageModels = (detail?.meta.models ?? []).filter(
-    (model) => !groupedUsageModels.has(model)
-  )
-  const showDefaultUsage =
-    Object.keys(detail?.meta.usageSchema ?? {}).length > 0 &&
-    (usageProfiles.length === 0 || defaultUsageModels.length > 0)
   return (
     <SheetContent
       showCloseButton={false}
@@ -249,11 +230,6 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
             aria-label={t('Plugin details')}
           >
             <TabsTrigger value='overview'>{t('Overview')}</TabsTrigger>
-            {parts.task && (
-              <TabsTrigger value='billing'>
-                {t('Billing parameters')}
-              </TabsTrigger>
-            )}
             <TabsTrigger value='source'>{t('Plugin source')}</TabsTrigger>
             <TabsTrigger value='versions'>{t('Version history')}</TabsTrigger>
             <TabsTrigger value='diff'>{t('Source diff')}</TabsTrigger>
@@ -272,36 +248,6 @@ function PluginDetailContent(props: { plugin: TaskPluginListItem }) {
                 parts={parts}
               />
             ))}
-        </TabsContent>
-        <TabsContent value='billing' className={panelClassName}>
-          {detailState ?? (
-            <div className='space-y-6'>
-              {showDefaultUsage && detail?.meta.usageSchema && (
-                <section className='space-y-3' aria-label={t('Default')}>
-                  {usageProfiles.length > 0 && (
-                    <>
-                      <h3 className='text-sm font-medium'>{t('Default')}</h3>
-                      <PluginModelList models={defaultUsageModels} />
-                    </>
-                  )}
-                  <UsageSchemaTable schema={detail.meta.usageSchema} />
-                </section>
-              )}
-              {usageProfiles.map((profile) => (
-                <section
-                  key={profile.models[0]}
-                  aria-label={profile.models.join(', ')}
-                  className='space-y-3'
-                >
-                  <PluginModelList models={profile.models} />
-                  <UsageSchemaTable schema={profile.schema} />
-                </section>
-              ))}
-              {!showDefaultUsage && usageProfiles.length === 0 && (
-                <EmptyState title={t('No billing parameters declared')} />
-              )}
-            </div>
-          )}
         </TabsContent>
         <TabsContent value='source' className={panelClassName}>
           {detailState ??

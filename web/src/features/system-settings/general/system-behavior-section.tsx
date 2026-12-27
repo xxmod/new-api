@@ -124,27 +124,6 @@ export function SystemBehaviorSection({
               </SettingsSwitchItem>
             )}
           />
-
-          <FormField
-            control={form.control}
-            name='SelfUseModeEnabled'
-            render={({ field }) => (
-              <SettingsSwitchItem>
-                <SettingsSwitchContent>
-                  <FormLabel>{t('Self-Use Mode')}</FormLabel>
-                  <FormDescription>
-                    {t('Optimize system for self-hosted single-user usage')}
-                  </FormDescription>
-                </SettingsSwitchContent>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                </FormControl>
-              </SettingsSwitchItem>
-            )}
-          />
         </SettingsForm>
       </Form>
     </SettingsSection>

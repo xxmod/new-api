@@ -54,7 +54,7 @@ function normalizeViewMode(value: unknown): ViewMode {
 }
 
 export function useFilters(models: PricingModel[], modelOrder?: ModelOrder) {
-  const search = useSearch({ from: '/pricing/' })
+  const search = useSearch({ strict: false }) as Partial<FilterState>
   const [filterState, setFilterState] = useState<FilterState>(() => ({
     search: search.search,
     sort: search.sort,

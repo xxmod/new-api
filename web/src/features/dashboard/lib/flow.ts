@@ -1094,12 +1094,7 @@ function tooltipMetricLines(
   const hasMetric = (datum: Record<string, unknown>, key: string) =>
     metricValue(datum, key) > 0
 
-  return [
-    {
-      key: labels.quota,
-      value: (datum: Record<string, unknown>) =>
-        valueFormatter(metricValue(datum, 'quota')),
-    },
+  const lines = [
     {
       key: labels.tokens,
       value: (datum: Record<string, unknown>) =>
@@ -1117,6 +1112,17 @@ function tooltipMetricLines(
       visible: (datum: Record<string, unknown>) => hasMetric(datum, 'share'),
     },
   ]
+  if (labels.quota) {
+    return [
+      {
+        key: labels.quota,
+        value: (datum: Record<string, unknown>) =>
+          valueFormatter(metricValue(datum, 'quota')),
+      },
+      ...lines,
+    ]
+  }
+  return lines
 }
 
 export function buildFlowSankeySpec(

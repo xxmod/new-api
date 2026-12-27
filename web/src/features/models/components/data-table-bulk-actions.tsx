@@ -16,9 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQueryClient } from '@tanstack/react-query'
 import type { Table } from '@tanstack/react-table'
-import { Eye, EyeOff, Trash2, Copy, Building2, Unlink } from 'lucide-react'
+import { Trash2, Copy, Building2, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -32,7 +31,6 @@ import {
 } from '@/components/ui/tooltip'
 import { copyToClipboard } from '@/lib/copy-to-clipboard'
 
-import { handleBatchEnableModels, handleBatchDisableModels } from '../lib'
 import type { Model } from '../types'
 import type { VendorOperation } from '../vendor-api'
 import { ModelDeleteDialog } from './dialogs/model-delete-dialog'
@@ -46,7 +44,6 @@ export function DataTableBulkActions<TData>({
   table,
 }: DataTableBulkActionsProps<TData>) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const [vendorOperation, setVendorOperation] =
     useState<VendorOperation | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -70,14 +67,6 @@ export function DataTableBulkActions<TData>({
 
   const handleClearSelection = () => {
     table.resetRowSelection()
-  }
-
-  const handleEnableAll = () => {
-    handleBatchEnableModels(selectedIds, queryClient, handleClearSelection)
-  }
-
-  const handleDisableAll = () => {
-    handleBatchDisableModels(selectedIds, queryClient, handleClearSelection)
   }
 
   const handleCopyNames = async () => {
@@ -158,65 +147,6 @@ export function DataTableBulkActions<TData>({
         >
           <Unlink />
         </Button>
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant='outline'
-                size='icon'
-                disabled={hasMissingMetadata}
-                onClick={handleEnableAll}
-                className='size-8'
-                aria-label={t('Show selected models in model square')}
-                title={t('Show selected models in model square')}
-              />
-            }
-          >
-            <Eye />
-            <span className='sr-only'>
-              {t('Show selected models in model square')}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>
-              {t(
-                hasMissingMetadata
-                  ? 'Add metadata to all selected models first.'
-                  : 'Show selected models in model square'
-              )}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant='outline'
-                size='icon'
-                disabled={hasMissingMetadata}
-                onClick={handleDisableAll}
-                className='size-8'
-                aria-label={t('Hide selected models from model square')}
-                title={t('Hide selected models from model square')}
-              />
-            }
-          >
-            <EyeOff />
-            <span className='sr-only'>
-              {t('Hide selected models from model square')}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>
-              {t(
-                hasMissingMetadata
-                  ? 'Add metadata to all selected models first.'
-                  : 'Hide selected models from model square'
-              )}
-            </p>
-          </TooltipContent>
-        </Tooltip>
 
         <Tooltip>
           <TooltipTrigger

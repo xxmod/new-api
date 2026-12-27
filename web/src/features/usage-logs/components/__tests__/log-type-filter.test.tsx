@@ -102,7 +102,7 @@ it('marks only retired log types as deprecated while keeping historical filters 
   for (const label of [
     'All Types',
     'Top-up',
-    'Consume',
+    'Request',
     'System',
     'Error',
     'Refund',

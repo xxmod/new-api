@@ -83,6 +83,7 @@ function unorderedUsage(start: string, interval: number): QuotaDataItem[] {
     model_name: 'model-a',
     username: 'alice',
     quota: (i + 1) * 500000,
+    token_used: (i + 1) * 1000,
     count: i + 1,
   }))
   // Same hour, or a second hourly record within the same day/week label.
@@ -90,6 +91,7 @@ function unorderedUsage(start: string, interval: number): QuotaDataItem[] {
     ...rows[0],
     created_at: first + (interval === 3600 ? 0 : 3600),
     quota: 5000000,
+    token_used: 10000,
     count: 10,
   }
   return [
@@ -117,7 +119,7 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
       expect(values.map((row) => row.Time)).toEqual(scenario.labels)
       expect(
         values.map((row) =>
-          key === 'spec_model_line' ? row.Count : row.rawQuota / 500000
+          key === 'spec_model_line' ? row.Count : row.rawQuota / 1000
         )
       ).toEqual([11, 2, 3, 4, 5, 6, 7, 8])
     }
@@ -132,7 +134,7 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
       result.spec_user_trend.data[0].values
 
     expect(values.map((row) => row.Time)).toEqual(scenario.labels)
-    expect(values.map((row) => row.rawQuota / 500000)).toEqual([
+    expect(values.map((row) => row.rawQuota / 1000)).toEqual([
       11, 2, 3, 4, 5, 6, 7, 8,
     ])
     expect(data).toEqual(original)
@@ -148,7 +150,7 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
       expect(values.map((row) => row.Time)).toEqual(scenario.labels.slice(1))
       expect(
         values.map((row) =>
-          key === 'spec_model_line' ? row.Count : row.rawQuota / 500000
+          key === 'spec_model_line' ? row.Count : row.rawQuota / 1000
         )
       ).toEqual([0, 0, 0, 0, 0, 0, 8])
     }

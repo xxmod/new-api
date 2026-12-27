@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { formatLogQuota, formatTimestampToDate } from '@/lib/format'
+import { formatTimestampToDate } from '@/lib/format'
 
 import type { UsageLog } from '../data/schema'
 import { logTokenName, parseLogOther, renderLogContent } from './format'
@@ -44,9 +44,9 @@ export function getLogCsvHeader(isAdmin: boolean, t: Translate): string[] {
     t('Stream'),
     t('Input Tokens'),
     t('Output Tokens'),
+    t('Total Tokens'),
     t('Cache Read'),
     t('Cache Write'),
-    t('Cost'),
     t('Duration'),
     t('IP'),
     t('Request ID'),
@@ -84,9 +84,11 @@ export function getLogCsvRow(
     usage ? t(log.is_stream ? 'Yes' : 'No') : '',
     usage ? String(log.prompt_tokens ?? 0) : '',
     usage ? String(log.completion_tokens ?? 0) : '',
+    usage
+      ? String((log.prompt_tokens ?? 0) + (log.completion_tokens ?? 0))
+      : '',
     usage ? String(other?.cache_tokens ?? 0) : '',
     usage ? String(cacheWrite) : '',
-    usage ? formatLogQuota(log.quota ?? 0) : '',
     isTimingLogType(log.type) ? `${log.use_time ?? 0}s` : '',
     log.ip ?? '',
     log.request_id ?? '',

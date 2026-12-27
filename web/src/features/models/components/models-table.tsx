@@ -23,7 +23,6 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTablePage, useDataTable } from '@/components/data-table'
 import { ErrorState } from '@/components/error-state'
-import { useModelPricing } from '@/features/model-pricing/api'
 import { useMediaQuery } from '@/hooks'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -34,7 +33,6 @@ import {
 import { getModels, searchModels, getVendors } from '../api'
 import { DEFAULT_PAGE_SIZE } from '../constants'
 import { modelsQueryKeys, vendorsQueryKeys } from '../lib'
-import type { ModelSquareState } from '../types'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { useModelsColumns } from './models-columns'
 import { useModels } from './models-provider'
@@ -64,21 +62,12 @@ export function ModelsTable() {
     },
     globalFilter: { enabled: true, key: 'filter' },
     columnFilters: [
-      { columnId: 'status', searchKey: 'status', type: 'array' },
-      { columnId: 'square_state', searchKey: 'square_state', type: 'array' },
       { columnId: 'vendor_id', searchKey: 'vendor', type: 'array' },
       { columnId: 'sync_official', searchKey: 'sync', type: 'array' },
     ],
   })
 
   // Extract filters from column filters
-  const statusFilter =
-    (columnFilters.find((f) => f.id === 'status')?.value as string[]) || []
-  const squareState = (
-    columnFilters.find((f) => f.id === 'square_state')?.value as
-      | ModelSquareState[]
-      | undefined
-  )?.[0]
   const vendorFilter =
     (columnFilters.find((f) => f.id === 'vendor_id')?.value as string[]) || []
   const syncFilter =
@@ -111,22 +100,14 @@ export function ModelsTable() {
       ? vendorFilter[0]
       : undefined)
 
-  const statusFilterValue =
-    statusFilter.length > 0 && !statusFilter.includes('all')
-      ? statusFilter[0]
-      : undefined
   const syncFilterValue =
     syncFilter.length > 0 && !syncFilter.includes('all')
       ? syncFilter[0]
       : undefined
 
-  // Use search API whenever any filter is active so status/sync are applied server-side
+  // Use search API whenever any filter is active so sync is applied server-side
   const shouldSearch = Boolean(
-    globalFilter?.trim() ||
-    activeVendorFilter ||
-    statusFilterValue ||
-    squareState ||
-    syncFilterValue
+    globalFilter?.trim() || activeVendorFilter || syncFilterValue
   )
 
   // Fetch models data
@@ -136,8 +117,6 @@ export function ModelsTable() {
       include_channel_models: true,
       keyword: globalFilter,
       vendor: activeVendorFilter,
-      status: statusFilterValue,
-      square_state: squareState,
       sync_official: syncFilterValue,
       p: pagination.pageIndex + 1,
       page_size: pagination.pageSize,
@@ -149,8 +128,6 @@ export function ModelsTable() {
             include_channel_models: true,
             keyword: globalFilter,
             vendor: activeVendorFilter,
-            status: statusFilterValue,
-            square_state: squareState,
             sync_official: syncFilterValue,
             p: pagination.pageIndex + 1,
             page_size: pagination.pageSize,
@@ -171,17 +148,7 @@ export function ModelsTable() {
   const totalCount = data?.data?.total || 0
   const vendorCounts = data?.data?.vendor_counts
 
-  // Columns configuration
-  const pricingQuery = useModelPricing(
-    models
-      .filter((item) => item.name_rule === 0)
-      .map((item) => item.model_name),
-    models.length > 0
-  )
-  let pricingState: 'loading' | 'error' | undefined
-  if (pricingQuery.isError) pricingState = 'error'
-  else if (pricingQuery.isLoading) pricingState = 'loading'
-  const columns = useModelsColumns(vendors, pricingQuery.data, pricingState)
+  const columns = useModelsColumns(vendors)
 
   // React Table instance
   const { table } = useDataTable({
@@ -198,7 +165,6 @@ export function ModelsTable() {
       endpoints: false,
       created_time: false,
       updated_time: false,
-      status: false,
     },
     columnFilters,
     pagination,
@@ -257,26 +223,6 @@ export function ModelsTable() {
         searchPlaceholder: t('Filter by model name...'),
         searchDebounceMs: 500,
         filters: [
-          {
-            columnId: 'status',
-            title: t('Display policy'),
-            options: [
-              { label: t('Allowed'), value: 'enabled' },
-              { label: t('Not listed'), value: 'disabled' },
-            ],
-            singleSelect: true,
-          },
-          {
-            columnId: 'square_state',
-            title: t('Model square visibility'),
-            options: [
-              { label: t('Displayed'), value: 'visible' },
-              { label: t('Unavailable'), value: 'unavailable' },
-              { label: t('Listing hidden'), value: 'hidden' },
-              { label: t('Partly shown'), value: 'partial' },
-            ],
-            singleSelect: true,
-          },
           {
             columnId: 'vendor_id',
             title: t('Vendor'),

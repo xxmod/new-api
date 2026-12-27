@@ -36,8 +36,17 @@ export type HealthSettings = {
     | 'auto_ban_only'
     | 'passive_recovery'
 }
+export type GroupRoutingDefaults = {
+  GroupRatio: string
+  UserUsableGroups: string
+  AutoGroups: string
+  MaxTokenAutoGroups: number
+  DefaultUseAutoGroup: boolean
+  'group_ratio_setting.group_special_usable_group': string
+}
 export type RequestPolicySettings = RetrySettings &
   HealthSettings &
+  GroupRoutingDefaults &
   Pick<ChannelAffinitySettings, keyof ChannelAffinitySettings>
 
 export const defaultRequestPolicySettings: RequestPolicySettings = {
@@ -60,4 +69,10 @@ export const defaultRequestPolicySettings: RequestPolicySettings = {
   'channel_affinity_setting.max_entries': 100000,
   'channel_affinity_setting.default_ttl_seconds': 3600,
   'channel_affinity_setting.rules': '[]',
+  GroupRatio: '{}',
+  UserUsableGroups: '{}',
+  AutoGroups: '[]',
+  MaxTokenAutoGroups: 1,
+  DefaultUseAutoGroup: false,
+  'group_ratio_setting.group_special_usable_group': '{}',
 }

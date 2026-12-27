@@ -239,7 +239,7 @@ type modelListPolicy struct {
 }
 
 func requestModelListPolicy(c *gin.Context) modelListPolicy {
-	acceptUnsetRatioModel := operation_setting.SelfUseModeEnabled
+	acceptUnsetRatioModel := operation_setting.SelfUseModeEnabled || operation_setting.BillingDisabled
 	if !acceptUnsetRatioModel {
 		userId := c.GetInt("id")
 		if userId > 0 {
